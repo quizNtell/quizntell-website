@@ -440,14 +440,6 @@ function toggleMusic() {
     const bgm = document.getElementById("bgm");
     const btn = document.getElementById("musicBtn");
 
-    if (bgm.paused) {
-        bgm.play();
-        btn.innerHTML = "♫ Pause Music";
-    } else {
-        bgm.pause();
-        btn.innerHTML = "♪ Play Music";
-    }
-}
     // Attempt autoplay on page load
     window.addEventListener("DOMContentLoaded", () => {
         bgm.play().then(() => {
@@ -463,6 +455,15 @@ function toggleMusic() {
             document.addEventListener("click", startOnInteraction);
         });
     });
+    
+    if (bgm.paused) {
+        bgm.play();
+        btn.innerHTML = "♫ Pause Music";
+    } else {
+        bgm.pause();
+        btn.innerHTML = "♪ Play Music";
+    }
+}
 
 displayGallery();
 
