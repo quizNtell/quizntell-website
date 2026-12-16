@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Photo Gallery</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #e9f5e9;
+    color: #183d2b;
+}
+
+header {
+    background: #123d29;
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+header h1 {
+    font-size: 36px;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #c8e6c9;
+    margin-top: 10px;
+}
+
+.nav-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 25px auto 0;
+}
+
+.nav-links a{
+  color:#cbd7cf;font-size:14px;font-weight:700;
+  padding:10px 13px;border-radius:10px;transition:.25s;
+}
+
+.nav-links a:hover{background:rgba(255,255,255,.07);color:white}
+.nav-cta{
+  background:var(--green)!important;color:#082013!important;
+  box-shadow:0 8px 24px rgba(85,200,120,.18);
+}
+
+@media(max-width:850px) {
+    .nav-links {
+        position: static;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .nav-links a {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+@media(max-width:520px){
+  .nav{height:68px}.nav-links{top:68px}
+  main{padding-top:68px}
+  section{width:min(100% - 24px,1160px)}
+  .hero{min-height:auto;padding:55px 0 30px}
+  .hero h1{font-size:48px}
+  .hero p{font-size:15px}
+  .hero-actions{display:grid;grid-template-columns:1fr}
+  .btn{width:100%}
+  .hero-card{padding:17px;border-radius:22px;min-height:365px}
+  .quiz-preview{padding:20px;margin-top:25px}
+  .quiz-preview h3{font-size:21px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:last-child{grid-column:1/-1}
+  .section-head{padding:70px 0 25px}
+  .section-head h2{font-size:34px}
+  .features{grid-template-columns:1fr}
+}
+
+.music-control {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10;
+}
+
+.music-control button {
+    background: #14532d;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #0003;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-title h2 {
+    font-size: 28px;
+    color: #14532d;
+}
+
+.section-title p {
+    color: #52745c;
+    margin-top: 8px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.photo-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px #164e3220;
+    transition: .3s;
+}
+
+.photo-card:hover {
+    transform: translateY(-7px);
+}
+
+.photo-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    cursor: pointer;
+    display: block;
+}
+
+.photo-info {
+    padding: 15px;
+}
+
+.photo-info h3 {
+    color: #14532d;
+    font-size: 17px;
+}
+
+.photo-info p {
+    color: #78917e;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 40px 0;
+    flex-wrap: wrap;
+}
+
+.pagination button {
+    background: white;
+    color: #14532d;
+    border: 1px solid #b7d8bd;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.pagination button.active,
+.pagination button:hover {
+    background: #14532d;
+    color: white;
+}
+
+.pagination button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+footer {
+    background: #123d29;
+    color: #c8e6c9;
+    text-align: center;
+    padding: 25px;
+}
+
+/* Lightbox */
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000e;
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.lightbox.show {
+    display: flex;
+}
+
+.close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+@media(max-width: 768px) {
+    .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    header h1 {
+        font-size: 27px;
+    }
+}
+
+@media(max-width: 500px) {
+    .gallery {
+        grid-template-columns: 1fr;
+    }
+    .photo-card img {
+        height: 250px;
+    }
+}
+
+:root{
+  --bg:#07150e;
+  --bg2:#0d2418;
+  --panel:#102b1d;
+  --panel2:#153a27;
+  --green:#55c878;
+  --green2:#2f9d5a;
+  --lime:#b9df88;
+  --white:#f7fff9;
+  --muted:#a9b9af;
+  --line:rgba(255,255,255,.09);
+  --shadow:0 25px 80px rgba(0,0,0,.38);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>QNT EVENT GALLERY</h1>
+    <p>Every moment deserves to be remembered.</p>
+    <div class="nav-links" id="navLinks">
+      <a href="quizNtell.html#home">Home</a>
+      <a href="quizNtell.html#events">Events</a>
+      <a href="quizNtellGallery.html">Gallery</a>
+      <a href="quizNtell.html#about">About</a>
+      <a class="nav-cta" href="quizNtell.html#events">Register/Book Now!</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="gallery" id="gallery"></div>
+
+    <div class="pagination" id="pagination"></div>
+
+</div>
+
+<footer>
+    © 2026 QUIZ N' TELL • Fun, Knowledge & Community.
+</footer>
+
+<!-- Background Music -->
+<audio id="bgm" loop>
+    <source src="bgm.mp3" type="audio/mpeg">
+</audio>
+
+<div class="music-control">
+    <button onclick="toggleMusic()" id="musicBtn">
+        ♪ Play Music
+    </button>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="close">&times;</span>
+    <img id="lightboxImg" src="" alt="Event photo">
+</div>
+
+<script>
+
+// ADD YOUR EVENT PHOTOS HERE
+
+const photos = [
+    { image: "Anime1.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+    { image: "Anime2.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+    { image: "Anime3.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+    { image: "Anime4.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+    { image: "Anime5.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+    { image: "Anime6.jpg", title: "Anime Nights", date: "2025 Event Highlights" },
+
+    { image: "Taylor1.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+    { image: "Taylor2.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+    { image: "Taylor3.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+    { image: "Taylor4.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+    { image: "Taylor5.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+    { image: "Taylor6.jpg", title: "Taylor Swift Trivia Night", date: "2025 Event Highlights" },
+
+    { image: "MCU1.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+    { image: "MCU2.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+    { image: "MCU3.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+    { image: "MCU4.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+    { image: "MCU5.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+    { image: "MCU6.jpg", title: "MCU Night", date: "2026 Event Highlights" },
+
+    { image: "BOTC1.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC2.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC3.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC4.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC5.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC6.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+
+    { image: "BOTC7.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC8.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC9.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC10.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC11.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC12.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+
+    { image: "BOTC13.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC14.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "BOTC15.jpg", title: "Battle of the Champions", date: "2026 Event Highlights" },
+    { image: "MWC1.jpg", title: "Private Event with MWC", date: "2026 Event Highlights" },
+    { image: "MWC2.jpg", title: "Private Event with MWC", date: "2026 Event Highlights" },
+    { image: "MWC3.jpg", title: "Private Event with MWC", date: "2026 Event Highlights" },
+
+];
+
+const photosPerPage = 6;
+let currentPage = 1;
+
+
+function displayGallery() {
+    const gallery = document.getElementById("gallery");
+    gallery.innerHTML = "";
+
+    const start = (currentPage - 1) * photosPerPage;
+    const currentPhotos = photos.slice(start, start + photosPerPage);
+
+    currentPhotos.forEach(photo => {
+        gallery.innerHTML += `
+            <div class="photo-card">
+                <img src="${photo.image}"
+                     alt="${photo.title}"
+                     onclick="openLightbox('${photo.image}')">
+                <div class="photo-info">
+                    <h3>${photo.title}</h3>
+                    <p>${photo.date}</p>
+                </div>
+            </div>
+        `;
+    });
+
+    displayPagination();
+}
+
+function displayPagination() {
+    const totalPages = Math.ceil(photos.length / photosPerPage);
+    const pagination = document.getElementById("pagination");
+
+    pagination.innerHTML = `
+        <button onclick="changePage(${currentPage - 1})"
+        ${currentPage === 1 ? "disabled" : ""}>
+        Previous
+        </button>
+    `;
+
+    for (let i = 1; i <= totalPages; i++) {
+        pagination.innerHTML += `
+            <button class="${i === currentPage ? 'active' : ''}"
+            onclick="changePage(${i})">${i}</button>
+        `;
+    }
+
+    pagination.innerHTML += `
+        <button onclick="changePage(${currentPage + 1})"
+        ${currentPage === totalPages ? "disabled" : ""}>
+        Next
+        </button>
+    `;
+}
+
+function changePage(page) {
+    const totalPages = Math.ceil(photos.length / photosPerPage);
+
+    if (page < 1 || page > totalPages) return;
+
+    currentPage = page;
+    displayGallery();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openLightbox(image) {
+    document.getElementById("lightboxImg").src = image;
+    document.getElementById("lightbox").classList.add("show");
+}
+
+function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("show");
+}
+
+function toggleMusic() {
+    const bgm = document.getElementById("bgm");
+    const btn = document.getElementById("musicBtn");
+
+    if (bgm.paused) {
+        bgm.play();
+        btn.innerHTML = "♫ Pause Music";
+    } else {
+        bgm.pause();
+        btn.innerHTML = "♪ Play Music";
+    }
+}
+
+displayGallery();
+
+</script>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+  navLinks.classList.toggle("open");
+  menuBtn.textContent = navLinks.classList.contains("open") ? "✕" : "☰";
+});
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    menuBtn.textContent = "☰";
+  });
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) entry.target.classList.add("show");
+  });
+},{threshold:.12});
+
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
